@@ -1,0 +1,600 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MERKAI — Clothing for Deep Water</title>
+<meta name="description" content="MERKAI is a clothing brand built between two words for the sea. Collections organized by depth, from the Sunlight Zone to the Abyss.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,400;0,9..144,500;0,9..144,600;1,9..144,400;1,9..144,500&family=Inter:wght@400;500;600&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ink:#ECE7DC;
+    --ink-dim: rgba(236,231,220,.62);
+    --ink-faint: rgba(236,231,220,.36);
+    --surface-0:#23363b;
+    --surface-1:#172a30;
+    --surface-2:#101e24;
+    --surface-3:#0a151a;
+    --surface-4:#050b0e;
+    --accent:#7BE8CE;
+    --accent-dim: rgba(123,232,206,.42);
+    --line: rgba(236,231,220,.13);
+    --line-strong: rgba(236,231,220,.24);
+    --serif:'Fraunces', serif;
+    --sans:'Inter', sans-serif;
+    --mono:'Space Mono', monospace;
+    --nav-h: 84px;
+  }
+
+  *{box-sizing:border-box;}
+  html{ -webkit-text-size-adjust:100%; }
+  @media (prefers-reduced-motion: no-preference){ html{ scroll-behavior:smooth; } }
+
+  body{
+    margin:0;
+    background:var(--surface-4);
+    color:var(--ink);
+    font-family:var(--sans);
+    font-size:16px;
+    line-height:1.5;
+    -webkit-font-smoothing:antialiased;
+  }
+
+  a{ color:inherit; text-decoration:none; }
+  img{ max-width:100%; display:block; }
+  button{ font-family:inherit; cursor:pointer; }
+  ::selection{ background:var(--accent); color:#06121a; }
+
+  :focus-visible{
+    outline: 2px solid var(--accent);
+    outline-offset: 3px;
+  }
+
+  /* ---------- ambient grain ---------- */
+  .grain{
+    position:fixed; inset:0; z-index:5; pointer-events:none;
+    opacity:.05; mix-blend-mode:overlay;
+    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  }
+
+  /* ---------- contour-line ambient texture, shared by dark sections ---------- */
+  .contours{
+    background-image: repeating-linear-gradient(
+      0deg, transparent 0 38px, rgba(236,231,220,.025) 38px 39px
+    );
+  }
+
+  /* ---------- eyebrow / mono labels ---------- */
+  .eyebrow{
+    font-family:var(--mono);
+    font-size:11px;
+    letter-spacing:.18em;
+    text-transform:uppercase;
+    color:var(--ink-faint);
+    display:flex; align-items:center; gap:10px;
+  }
+  .eyebrow::before{
+    content:''; width:14px; height:1px; background:var(--accent-dim);
+    flex:none;
+  }
+
+  /* ====================== NAV ====================== */
+  .nav{
+    position:fixed; top:0; left:0; right:0; z-index:50;
+    height:var(--nav-h);
+    display:flex; align-items:center; justify-content:space-between;
+    padding:0 clamp(20px,5vw,56px);
+    background:transparent;
+    transition:background-color .4s ease, border-color .4s ease, backdrop-filter .4s ease;
+    border-bottom:1px solid transparent;
+  }
+  .nav.is-solid{
+    background:rgba(7,13,17,.78);
+    backdrop-filter:blur(10px);
+    border-bottom-color:var(--line);
+  }
+  .nav__mark{
+    font-family:var(--serif);
+    font-size:20px;
+    letter-spacing:.14em;
+    font-weight:500;
+  }
+  .nav__links{
+    display:flex; gap:36px;
+    font-size:13px;
+    letter-spacing:.04em;
+  }
+  .nav__links a{ color:var(--ink-dim); transition:color .25s ease; position:relative; }
+  .nav__links a:hover{ color:var(--ink); }
+  .nav__links a::after{
+    content:''; position:absolute; left:0; right:0; bottom:-6px; height:1px;
+    background:var(--accent); transform:scaleX(0); transform-origin:left;
+    transition:transform .3s ease;
+  }
+  .nav__links a:hover::after{ transform:scaleX(1); }
+
+  .nav__right{ display:flex; align-items:center; gap:20px; }
+  .nav__cta{
+    font-family:var(--mono); font-size:11px; letter-spacing:.08em; text-transform:uppercase;
+    color:var(--surface-4); background:var(--ink); border:none;
+    padding:11px 18px; border-radius:2px;
+    transition:background-color .25s ease;
+  }
+  .nav__cta:hover{ background:var(--accent); }
+
+  .nav__burger{
+    display:none; flex-direction:column; gap:5px; background:none; border:none; padding:6px;
+  }
+  .nav__burger span{ width:22px; height:1px; background:var(--ink); display:block; transition:transform .25s ease, opacity .25s ease; }
+  .nav__burger[aria-expanded="true"] span:nth-child(1){ transform:translateY(6px) rotate(45deg); }
+  .nav__burger[aria-expanded="true"] span:nth-child(2){ opacity:0; }
+  .nav__burger[aria-expanded="true"] span:nth-child(3){ transform:translateY(-6px) rotate(-45deg); }
+
+  .mobile-menu{
+    position:fixed; inset:0; z-index:45;
+    background:var(--surface-4);
+    display:flex; flex-direction:column; justify-content:center; gap:28px;
+    padding:0 32px;
+    transform:translateY(-100%);
+    transition:transform .4s ease;
+  }
+  .mobile-menu.is-open{ transform:translateY(0); }
+  .mobile-menu a{
+    font-family:var(--serif); font-size:34px; font-weight:400; color:var(--ink);
+  }
+
+  /* ====================== HUD (depth gauge) ====================== */
+  .hud{
+    position:fixed; left:clamp(20px,5vw,56px); bottom:32px; z-index:40;
+    display:flex; align-items:flex-end; gap:12px;
+    font-family:var(--mono);
+  }
+  .hud__track{
+    width:2px; height:120px; background:var(--line-strong);
+    position:relative; border-radius:2px;
+  }
+  .hud__dot{
+    position:absolute; left:50%; top:0; width:7px; height:7px;
+    background:var(--accent); border-radius:50%;
+    transform:translate(-50%,-50%);
+    box-shadow:0 0 8px 1px var(--accent-dim);
+    transition: top .15s linear;
+  }
+  .hud__readout{ display:flex; flex-direction:column; line-height:1.3; }
+  .hud__depth{ font-size:13px; color:var(--ink); letter-spacing:.05em; }
+  .hud__zone{ font-size:9px; color:var(--ink-faint); letter-spacing:.14em; }
+  @media (max-width: 720px){ .hud{ display:none; } }
+
+  /* ====================== HERO ====================== */
+  .hero{
+    position:relative;
+    min-height:100vh;
+    display:flex; flex-direction:column; justify-content:flex-end;
+    padding: calc(var(--nav-h) + 40px) clamp(20px,5vw,56px) 64px;
+    background:
+      radial-gradient(ellipse 75% 45% at 50% -8%, rgba(236,231,220,.16), transparent 60%),
+      linear-gradient(180deg, #324a51 0%, var(--surface-0) 38%, var(--surface-1) 72%, var(--surface-2) 100%);
+    overflow:hidden;
+  }
+  .hero::before{
+    content:''; position:absolute; inset:0;
+    background-image: repeating-linear-gradient(0deg, transparent 0 44px, rgba(236,231,220,.03) 44px 45px);
+    mask-image: linear-gradient(180deg, transparent, rgba(0,0,0,.9) 60%, transparent);
+  }
+  .hero__top{
+    position:relative; z-index:2;
+    display:flex; justify-content:space-between; align-items:flex-start;
+    margin-bottom:auto;
+    padding-top:30px;
+  }
+  .hero__coords{ font-family:var(--mono); font-size:11px; color:var(--ink-faint); letter-spacing:.1em; text-align:right; }
+  .hero__coords span{ display:block; }
+
+  .hero__body{ position:relative; z-index:2; max-width:980px; }
+  .hero__title{
+    font-family:var(--serif);
+    font-weight:400;
+    font-size:clamp(40px, 8vw, 96px);
+    line-height:1.04;
+    letter-spacing:-0.01em;
+    margin:18px 0 26px;
+  }
+  .hero__title em{ font-style:italic; font-weight:400; }
+  .hero__sub{
+    max-width:520px; color:var(--ink-dim); font-size:15.5px; line-height:1.65;
+  }
+
+  .hero__scroll{
+    position:absolute; right:clamp(20px,5vw,56px); bottom:40px; z-index:2;
+    display:flex; align-items:center; gap:10px;
+    font-family:var(--mono); font-size:11px; letter-spacing:.16em; color:var(--ink-faint);
+  }
+  .hero__ring{
+    width:30px; height:30px; border-radius:50%; border:1px solid var(--line-strong);
+    position:relative; flex:none;
+  }
+  .hero__ring::after{
+    content:''; position:absolute; left:50%; top:4px; width:1px; height:9px;
+    background:var(--accent); transform-origin:50% 100%; transform:translateX(-50%);
+    animation:ringspin 3.4s linear infinite;
+  }
+  @media (prefers-reduced-motion: reduce){ .hero__ring::after{ animation:none; } }
+  @keyframes ringspin{ to{ transform:translateX(-50%) rotate(360deg); } }
+
+  /* ====================== SECTION shells ====================== */
+  section{ position:relative; padding:120px clamp(20px,5vw,56px); }
+  .section-head{ max-width:680px; margin-bottom:64px; }
+  .section-head h2{
+    font-family:var(--serif); font-weight:400; font-size:clamp(28px,4vw,44px);
+    margin:16px 0 0; line-height:1.18;
+  }
+
+  .reveal{ opacity:0; transform:translateY(22px); transition:opacity .7s ease, transform .7s ease; }
+  .reveal.is-visible{ opacity:1; transform:translateY(0); }
+  @media (prefers-reduced-motion: reduce){ .reveal{ opacity:1; transform:none; transition:none; } }
+
+  /* ====================== ORIGIN / STORY ====================== */
+  .origin{ background:var(--surface-1); }
+  .origin .grid{
+    display:grid; grid-template-columns: 1.05fr .95fr; gap:64px; align-items:start;
+  }
+  .origin blockquote{
+    font-family:var(--serif); font-style:italic; font-weight:400;
+    font-size:clamp(26px,3.4vw,38px); line-height:1.32; margin:0;
+    color:var(--ink);
+  }
+  .origin .copy p{ color:var(--ink-dim); font-size:15px; line-height:1.75; margin:0 0 18px; }
+  .origin .stats{
+    display:grid; grid-template-columns:repeat(3,1fr); gap:24px;
+    margin-top:36px; padding-top:28px; border-top:1px solid var(--line);
+  }
+  .origin .stats dt{ font-family:var(--mono); font-size:10px; letter-spacing:.12em; color:var(--ink-faint); text-transform:uppercase; }
+  .origin .stats dd{ margin:8px 0 0; font-size:14px; color:var(--ink); }
+
+  /* ====================== ZONES (collections) ====================== */
+  .zones{ background:var(--surface-2); }
+  .zone-list{ display:grid; gap:1px; background:var(--line); border-top:1px solid var(--line); border-bottom:1px solid var(--line); }
+  .zone{
+    display:grid; grid-template-columns: 90px 1fr 1.3fr 220px; align-items:center; gap:28px;
+    padding:34px 0; background:var(--surface-2);
+    transition:background-color .3s ease;
+  }
+  .zone:hover{ background:var(--surface-3); }
+  .zone__depth{ font-family:var(--mono); font-size:12px; color:var(--accent); letter-spacing:.04em; }
+  .zone__name{ font-family:var(--serif); font-size:clamp(20px,2.4vw,28px); }
+  .zone__desc{ color:var(--ink-dim); font-size:14px; line-height:1.6; }
+  .zone__swatch{
+    height:64px; border-radius:2px;
+    position:relative; overflow:hidden;
+  }
+  .zone__swatch::after{
+    content:''; position:absolute; inset:0;
+    background-image: repeating-linear-gradient(0deg, transparent 0 9px, rgba(236,231,220,.06) 9px 10px);
+  }
+  .zone__cta{ font-family:var(--mono); font-size:11px; letter-spacing:.08em; text-transform:uppercase; color:var(--ink-dim); white-space:nowrap; }
+  .zone:hover .zone__cta{ color:var(--accent); }
+
+  @media (max-width:880px){
+    .zone{ grid-template-columns:1fr; gap:10px; padding:26px 0; }
+    .zone__swatch{ order:-1; height:120px; }
+  }
+
+  /* ====================== LOOKBOOK ====================== */
+  .lookbook{ background:var(--surface-3); }
+  .mosaic{
+    display:grid;
+    grid-template-columns:repeat(6,1fr);
+    grid-auto-rows:120px;
+    gap:10px;
+  }
+  .tile{
+    position:relative; border-radius:2px; overflow:hidden;
+    display:flex; align-items:flex-end; padding:16px;
+  }
+  .tile__cap{ font-family:var(--mono); font-size:11px; letter-spacing:.06em; color:var(--ink); position:relative; z-index:2; }
+  .tile__cap small{ display:block; color:var(--ink-faint); font-size:10px; margin-top:3px; }
+  .tile::before{ content:''; position:absolute; inset:0; background:linear-gradient(180deg, transparent 40%, rgba(5,9,11,.65)); }
+
+  .tile--1{ grid-column:1/4; grid-row:1/4; background:linear-gradient(155deg,#33474c,#101d22 70%); }
+  .tile--2{ grid-column:4/7; grid-row:1/3; background:linear-gradient(200deg,#1c2d31,#070d10 75%); }
+  .tile--3{ grid-column:4/6; grid-row:3/5; background:linear-gradient(20deg,#274047,#0a1418 80%); }
+  .tile--4{ grid-column:6/7; grid-row:3/5; background:linear-gradient(120deg,#3c5a5e,#0c1b1e 75%); }
+  .tile--5{ grid-column:1/3; grid-row:4/6; background:linear-gradient(60deg,#1f3338,#060c0e 70%); }
+  .tile--6{ grid-column:3/5; grid-row:5/7; background:linear-gradient(250deg,#2a4348,#0a1518 75%); }
+  .tile--7{ grid-column:5/7; grid-row:5/7; background:linear-gradient(10deg,#314c50,#080f12 80%); }
+
+  @media (max-width:880px){
+    .mosaic{ grid-template-columns:repeat(2,1fr); grid-auto-rows:160px; }
+    .tile--1,.tile--2,.tile--3,.tile--4,.tile--5,.tile--6,.tile--7{ grid-column:auto; grid-row:auto; }
+  }
+
+  /* ====================== CONTACT / TIDE ====================== */
+  .tide{ background:var(--surface-4); }
+  .contours.tide-bg{ }
+  .tide__inner{ max-width:640px; }
+  .tide h2{
+    font-family:var(--serif); font-style:italic; font-weight:400;
+    font-size:clamp(32px,5vw,54px); line-height:1.12; margin:18px 0 22px;
+  }
+  .tide p{ color:var(--ink-dim); font-size:15.5px; line-height:1.7; max-width:480px; }
+
+  .tide__form{ display:flex; gap:0; margin-top:36px; border-bottom:1px solid var(--line-strong); padding-bottom:14px; max-width:480px; }
+  .tide__form input{
+    flex:1; background:none; border:none; color:var(--ink); font-family:var(--sans); font-size:16px;
+    padding:8px 4px;
+  }
+  .tide__form input::placeholder{ color:var(--ink-faint); }
+  .tide__form button{
+    background:none; border:none; color:var(--accent); font-family:var(--mono); font-size:12px;
+    letter-spacing:.1em; text-transform:uppercase; padding:8px 4px; white-space:nowrap;
+  }
+  .tide__confirm{ margin-top:36px; font-family:var(--mono); font-size:13px; color:var(--accent); max-width:480px; }
+  .tide__confirm[hidden]{ display:none; }
+
+  .tide__social{ display:flex; gap:28px; margin-top:64px; font-family:var(--mono); font-size:12px; letter-spacing:.08em; text-transform:uppercase; }
+  .tide__social a{ color:var(--ink-dim); }
+  .tide__social a:hover{ color:var(--accent); }
+
+  /* ====================== FOOTER ====================== */
+  .legal{
+    background:var(--surface-4); border-top:1px solid var(--line);
+    padding:26px clamp(20px,5vw,56px);
+    display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;
+    font-family:var(--mono); font-size:11px; color:var(--ink-faint); letter-spacing:.04em;
+  }
+  .legal__depth{ text-align:right; color:var(--ink-dim); }
+  .legal__depth small{ display:block; color:var(--ink-faint); font-size:10px; margin-top:2px; }
+
+  /* ====================== responsive: nav + sections ====================== */
+  @media (max-width:880px){
+    .nav__links{ display:none; }
+    .nav__cta{ display:none; }
+    .nav__burger{ display:flex; }
+    .origin .grid{ grid-template-columns:1fr; gap:36px; }
+    .origin .stats{ grid-template-columns:1fr 1fr; }
+    section{ padding:88px clamp(20px,6vw,40px); }
+  }
+  @media (max-width:560px){
+    .hero{ padding-bottom:56px; }
+    .hero__scroll{ display:none; }
+    .origin .stats{ grid-template-columns:1fr; }
+  }
+</style>
+</head>
+<body>
+
+<div class="grain"></div>
+
+<header class="nav" id="siteNav">
+  <a href="#top" class="nav__mark">MERKAI</a>
+  <nav class="nav__links">
+    <a href="#origin">Story</a>
+    <a href="#zones">Collections</a>
+    <a href="#lookbook">Lookbook</a>
+    <a href="#tide">Contact</a>
+  </nav>
+  <div class="nav__right">
+    <button class="nav__cta" id="navCta">Xpand Soul</button>
+    <button class="nav__burger" id="burgerBtn" aria-label="Open menu" aria-expanded="false">
+      <span></span><span></span><span></span>
+    </button>
+  </div>
+</header>
+
+<div class="mobile-menu" id="mobileMenu">
+  <a href="#origin">Story</a>
+  <a href="#zones">Collections</a>
+  <a href="#lookbook">Lookbook</a>
+  <a href="#tide">Contact</a>
+</div>
+
+<div class="hud" aria-hidden="true">
+  <div class="hud__track"><div class="hud__dot" id="hudDot"></div></div>
+  <div class="hud__readout">
+    <span class="hud__depth" id="hudDepth">0000M</span>
+    <span class="hud__zone" id="hudZone">SURFACE</span>
+  </div>
+</div>
+
+<main id="top">
+
+  <section class="hero" id="surface">
+    <div class="hero__top">
+      <span class="eyebrow">MERKAI — DARK WATER CLOTHING</span>
+      <div class="hero__coords">
+        <span>57.0° N — UNDISCLOSED COAST</span>
+        <span>EST. 2024 — SMALL BATCH ONLY</span>
+      </div>
+    </div>
+
+    <div class="hero__body">
+      <h1 class="hero__title">Made for the<br>weight of <em>deep water.</em></h1>
+      <p class="hero__sub">MERKAI is built in the pressure between two languages for the same word: mer, kai — sea, sea. Garments cut like dive gear for everyday city pressure: quiet, weighted, made to move in the dark.</p>
+    </div>
+
+    <div class="hero__scroll">
+      <span>DESCEND</span>
+      <div class="hero__ring"></div>
+    </div>
+  </section>
+
+  <section class="origin contours" id="origin">
+    <div class="section-head reveal">
+      <span class="eyebrow">ORIGIN — 0–40M</span>
+      <h2>Two words for the same sea, sewn into one name.</h2>
+    </div>
+    <div class="grid">
+      <blockquote class="reveal">"Mer" is French. "Kai" is Japanese and Hawaiian. Both surface at the same place — the sea — without ever having met.</blockquote>
+      <div class="copy reveal">
+        <p>MERKAI starts there: at the point where separate languages arrive at the same depth without translation. The brand is built the same way — minimal patterns, weighted fabrics, dark dye lots, finished low and worn close.</p>
+        <p>Nothing about it is loud. Everything about it is intentional. Each collection is named for a real depth zone of the ocean, and built for the conditions that zone implies — light, weight, pressure, cold.</p>
+        <dl class="stats">
+          <div><dt>Studio</dt><dd>Undisclosed coast</dd></div>
+          <div><dt>Production</dt><dd>Small batch, no restock</dd></div>
+          <div><dt>Materials</dt><dd>Deadstock + low-impact dye</dd></div>
+        </dl>
+      </div>
+    </div>
+  </section>
+
+  <section class="zones" id="zones">
+    <div class="section-head reveal">
+      <span class="eyebrow">THE ZONES — FOUR DEPTHS, FOUR DROPS</span>
+      <h2>Each collection sits at a depth.</h2>
+    </div>
+
+    <div class="zone-list reveal">
+      <div class="zone">
+        <span class="zone__depth">0–200M</span>
+        <span class="zone__name">Sunlight Zone</span>
+        <span class="zone__desc">Lightweight layers for the surface — washed cotton, linen blends, easy tailoring for warm pressure.</span>
+        <div class="zone__swatch" style="background:linear-gradient(135deg,#3e565c,#1c2c31);"></div>
+        <a href="#tide" class="zone__cta">Enter the zone →</a>
+      </div>
+      <div class="zone">
+        <span class="zone__depth">200–1000M</span>
+        <span class="zone__name">Twilight Zone</span>
+        <span class="zone__desc">Mid-weight pieces for fading light — brushed wool, soft shell, low-contrast palettes.</span>
+        <div class="zone__swatch" style="background:linear-gradient(135deg,#2c4248,#142226);"></div>
+        <a href="#tide" class="zone__cta">Enter the zone →</a>
+      </div>
+      <div class="zone">
+        <span class="zone__depth">1000–4000M</span>
+        <span class="zone__name">Midnight Zone</span>
+        <span class="zone__desc">Heavyweight outerwear for total dark — waxed canvas, bonded seams, oversized cuts.</span>
+        <div class="zone__swatch" style="background:linear-gradient(135deg,#1c2d32,#0a1418);"></div>
+        <a href="#tide" class="zone__cta">Enter the zone →</a>
+      </div>
+      <div class="zone">
+        <span class="zone__depth">4000–6000M</span>
+        <span class="zone__name">The Abyss</span>
+        <span class="zone__desc">One drop a year. Dense knits, deadstock leather, no restock, no exceptions.</span>
+        <div class="zone__swatch" style="background:linear-gradient(135deg,#10181b,#05090b);"></div>
+        <a href="#tide" class="zone__cta">Enter the zone →</a>
+      </div>
+    </div>
+  </section>
+
+  <section class="lookbook contours" id="lookbook">
+    <div class="section-head reveal">
+      <span class="eyebrow">LOOKBOOK — CURRENT DROP</span>
+      <h2>Six frames from the Twilight collection.</h2>
+    </div>
+    <div class="mosaic reveal">
+      <div class="tile tile--1"><span class="tile__cap">LK.01<small>SLOW CURRENT</small></span></div>
+      <div class="tile tile--2"><span class="tile__cap">LK.02<small>NIGHT TIDE</small></span></div>
+      <div class="tile tile--3"><span class="tile__cap">LK.03<small>BALLAST</small></span></div>
+      <div class="tile tile--4"><span class="tile__cap">LK.04<small>UNDERTOW</small></span></div>
+      <div class="tile tile--5"><span class="tile__cap">LK.05<small>STILL WATER</small></span></div>
+      <div class="tile tile--6"><span class="tile__cap">LK.06<small>LOW PRESSURE</small></span></div>
+      <div class="tile tile--7"><span class="tile__cap">LK.07<small>FULL FATHOM</small></span></div>
+    </div>
+  </section>
+
+  <section class="tide contours tide-bg" id="tide">
+    <div class="tide__inner reveal">
+      <span class="eyebrow">JOIN THE TIDE</span>
+      <h2>Be first when the tide comes in.</h2>
+      <p>Drops are small and they don't repeat. Leave your email and we'll tell you before the rest of the surface knows.</p>
+
+      <form class="tide__form" id="tideForm">
+        <input type="email" id="tideEmail" placeholder="you@email.com" required aria-label="Email address">
+        <button type="submit">Notify me</button>
+      </form>
+      <p class="tide__confirm" id="tideConfirm" hidden></p>
+
+      <div class="tide__social">
+        <a href="#" target="_blank" rel="noopener">Instagram</a>
+        <a href="#" target="_blank" rel="noopener">TikTok</a>
+        <a href="mailto:hello@merkai.com">hello@merkai.com</a>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<footer class="legal">
+  <span>MERKAI © 2026 — Built between two words for the sea.</span>
+  <span class="legal__depth">6000M — THE TRENCH<small>You've reached the bottom.</small></span>
+</footer>
+
+<script>
+  (function(){
+    var nav = document.getElementById('siteNav');
+    var hudDepth = document.getElementById('hudDepth');
+    var hudZone = document.getElementById('hudZone');
+    var hudDot = document.getElementById('hudDot');
+    var MAX_DEPTH = 6000;
+
+    function update(){
+      var scrollable = document.documentElement.scrollHeight - window.innerHeight;
+      var frac = scrollable > 0 ? Math.min(Math.max(window.scrollY / scrollable, 0), 1) : 0;
+      var depth = Math.round(frac * MAX_DEPTH);
+
+      hudDepth.textContent = String(depth).padStart(4,'0') + 'M';
+      var zone = 'SURFACE';
+      if (depth > 4000) zone = 'THE ABYSS';
+      else if (depth > 1000) zone = 'MIDNIGHT ZONE';
+      else if (depth > 200) zone = 'TWILIGHT ZONE';
+      else if (depth > 0) zone = 'SUNLIGHT ZONE';
+      hudZone.textContent = zone;
+      hudDot.style.top = (frac * 100) + '%';
+
+      if (window.scrollY > 40) nav.classList.add('is-solid');
+      else nav.classList.remove('is-solid');
+    }
+    window.addEventListener('scroll', update, { passive: true });
+    window.addEventListener('resize', update);
+    update();
+
+    // mobile menu
+    var burger = document.getElementById('burgerBtn');
+    var menu = document.getElementById('mobileMenu');
+    function closeMenu(){
+      menu.classList.remove('is-open');
+      burger.setAttribute('aria-expanded','false');
+      document.body.style.overflow = '';
+    }
+    burger.addEventListener('click', function(){
+      var open = menu.classList.toggle('is-open');
+      burger.setAttribute('aria-expanded', open ? 'true' : 'false');
+      document.body.style.overflow = open ? 'hidden' : '';
+    });
+    menu.querySelectorAll('a').forEach(function(a){
+      a.addEventListener('click', closeMenu);
+    });
+
+    document.getElementById('navCta').addEventListener('click', function(){
+      document.getElementById('tide').scrollIntoView({ behavior: 'smooth' });
+    });
+
+    // reveal on scroll
+    if ('IntersectionObserver' in window) {
+      var obs = new IntersectionObserver(function(entries){
+        entries.forEach(function(e){
+          if (e.isIntersecting) e.target.classList.add('is-visible');
+        });
+      }, { threshold: 0.15, rootMargin: '0px 0px -60px 0px' });
+      document.querySelectorAll('.reveal').forEach(function(el){ obs.observe(el); });
+    } else {
+      document.querySelectorAll('.reveal').forEach(function(el){ el.classList.add('is-visible'); });
+    }
+
+    // newsletter form (no backend — local confirmation only)
+    var form = document.getElementById('tideForm');
+    var confirm = document.getElementById('tideConfirm');
+    form.addEventListener('submit', function(e){
+      e.preventDefault();
+      var email = document.getElementById('tideEmail').value.trim();
+      if (!email) return;
+      form.style.display = 'none';
+      confirm.hidden = false;
+      confirm.textContent = "You're on the list — we'll reach you at " + email + " before the next drop.";
+    });
+  })();
+</script>
+
+</body>
+</html>
